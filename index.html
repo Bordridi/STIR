@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dimensionnement Station de Chargement — AO 52496/2026</title>
+<style>
+:root{
+--navy:#0C2074;
+--navy-light:#1a3399;
+--red:#B0202E;
+--paper:#F7F8FB;
+--card:#FFFFFF;
+--line:#D8DCE8;
+--text:#1C2033;
+--text-soft:#5B6178;
+--input-bg:#FFF7D6;
+--input-border:#E3C74A;
+--good:#1F7A3D;
+--warn:#B0202E;
+--result-bg:#E9F7EE;
+--result-border:#8FCB9E;
+}
+*{box-sizing:border-box;}
+body{
+margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--paper); color:var(--text);
+}
+header{
+background:linear-gradient(135deg, var(--navy), var(--navy-light));
+color:#fff; padding:28px 32px 22px;
+}
+header h1{margin:0 0 4px; font-size:22px; letter-spacing:.2px;}
+header p{margin:0; font-size:13px; color:#C9D2F5; max-width:820px; line-height:1.5;}
+.badge{display:inline-block; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35);
+border-radius:20px; padding:3px 12px; font-size:11px; margin-top:10px; letter-spacing:.3px;}
+
+.legend-bar{display:flex; gap:24px; align-items:center; background:#fff; border-bottom:1px solid var(--line);
+padding:10px 24px; position:sticky; top:0; z-index:10; font-size:12.5px; font-weight:600;}
+.legend-bar .item{display:flex; align-items:center; gap:7px;}
+.legend-bar .swatch{width:16px; height:16px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.15);}
+.legend-bar .swatch.yellow{background:var(--input-bg); border-color:var(--input-border);}
+.legend-bar .swatch.green{background:var(--result-bg); border-color:var(--result-border);}
+.legend-bar nav{display:flex; gap:4px; margin-left:auto;}
+.legend-bar nav a{font-size:12px; color:var(--navy); text-decoration:none; padding:5px 10px; border-radius:6px; font-weight:600;}
+.legend-bar nav a:hover{background:var(--paper);}
+
+
+main{max-width:1180px; margin:0 auto; padding:24px;}
+section.block{scroll-margin-top:70px; margin-bottom:36px;}
+.block-title{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.block-title .num{width:30px; height:30px; border-radius:50%; background:var(--navy); color:#fff;
+display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex:none;}
+.block-title h2{margin:0; font-size:18px; color:var(--navy);}
+
+td.result, .kpi.result{background:var(--result-bg) !important;}
+th.result-head{background:var(--good) !important;}
+table.table-result th{background:var(--good);}
+table.table-result td{background:var(--result-bg);}
+table.table-result tr:hover td{background:#DCF0E1;}
+table.table-result tfoot td{background:#D6ECDC;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:18px;}
+.card h2{margin:0 0 4px; font-size:15px; color:var(--navy);}
+.card .sub{font-size:12px; color:var(--text-soft); margin:0 0 14px;}
+
+table{width:100%; border-collapse:collapse; font-size:12.8px;}
+th{background:var(--navy); color:#fff; text-align:left; padding:8px 10px; font-weight:600; white-space:nowrap;}
+td{padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+tr:hover td{background:#F2F4FA;}
+tfoot td{font-weight:700; background:#EFF1F9;}
+.num{text-align:right; font-variant-numeric:tabular-nums;}
+.name-cell{font-weight:600; min-width:150px;}
+
+input[type=number]{
+width:88px; padding:5px 7px; border:1px solid var(--input-border); background:var(--input-bg);
+border-radius:5px; font-size:12.5px; text-align:right; font-family:inherit;
+}
+input[type=number]:focus{outline:2px solid var(--navy-light); outline-offset:1px;}
+.input-wide{width:150px;}
+input[type=text]{
+padding:5px 7px; border:1px solid var(--input-border); background:var(--input-bg);
+border-radius:5px; font-size:12.5px; font-family:inherit; width:130px;
+}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+@media (max-width:820px){.grid2{grid-template-columns:1fr;}}
+
+.kpi-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;}
+.kpi{flex:1; min-width:150px; background:var(--card); border:1px solid var(--line); border-radius:10px;
+padding:14px 16px; text-align:center;}
+.kpi .val{font-size:22px; font-weight:800; color:var(--navy);}
+.kpi .lbl{font-size:11px; color:var(--text-soft); margin-top:2px; line-height:1.3;}
+
+.pill{display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;}
+.pill.good{background:#E4F4E9; color:var(--good);}
+.pill.warn{background:#FBE6E8; color:var(--warn);}
+
+button.action{
+background:var(--navy); color:#fff; border:none; padding:8px 16px; border-radius:6px;
+font-size:12.5px; font-weight:600; cursor:pointer; margin-top:6px;
+}
+button.action:hover{background:var(--navy-light);}
+button.action.secondary{background:transparent; color:var(--red); border:1px solid var(--red);}
+button.action.secondary:hover{background:#FBE6E8;}
+
+.note{font-size:11.5px; color:var(--text-soft); font-style:italic; margin-top:10px; line-height:1.5;}
+.legend{display:flex; gap:16px; align-items:center; font-size:11.5px; color:var(--text-soft); margin-bottom:10px;}
+.legend span.dot{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
+.footer-note{text-align:center; color:var(--text-soft); font-size:11px; padding:20px 0 10px;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Dimensionnement préliminaire — Station de Chargement Camions-Citernes</h1>
+<p>Appel d'Offres n° 52496/2026 — STIR, Direction Parc de Stockage. Dimensionnement figé sur un horizon de 20 ans (2025 → 2045), sans clause de révision.</p>
+<span class="badge">Zarzouna Raffinerie, Bizerte</span>
+</header>
+
+<div class="legend-bar">
+<div class="item"><span class="swatch yellow"></span> Paramètre modifiable</div>
+<div class="item"><span class="swatch green"></span> Résultat calculé</div>
+<nav>
+<a href="#sec-hyp">1 · Hypothèses</a>
+<a href="#sec-data">2 · Données</a>
+<a href="#sec-dim">3 · Dimensionnement</a>
+<a href="#sec-cctp">4 · CCTP</a>
+</nav>
+</div>
+
+<main>
+
+<!-- ===================== 1 : HYPOTHESES ===================== -->
+<section id="sec-hyp" class="block">
+<div class="block-title"><span class="num">1</span><h2>Hypothèses</h2></div>
+<div class="card">
+<h2>Paramètres généraux</h2>
+<p class="sub">Valeurs standards d'ingénierie du pré-dimensionnement.</p>
+<table>
+<thead><tr><th>Paramètre</th><th>Valeur</th><th>Unité</th><th>Justification</th></tr></thead>
+<tbody id="tbl-general"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Temps morts de manœuvre (par camion)</h2>
+<p class="sub">Le temps d'occupation d'un bras ne se limite pas au pompage : ces opérations de sécurité et de procédure l'immobilisent aussi.</p>
+<table>
+<thead><tr><th>Étape</th><th>Durée (min)</th><th>Description</th></tr></thead>
+<tbody id="tbl-tempsmorts"></tbody>
+<tfoot id="tbl-tempsmorts-foot"></tfoot>
+</table>
+<p class="note" id="note-tempsmorts"></p>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h2>Croissance annuelle par produit (2025–2045)</h2>
+<p class="sub">Gasoil et Essence : tendance documentée. Produits mineurs : marge forfaitaire Vision 2030.</p>
+<table>
+<thead><tr><th>Produit</th><th>Taux annuel</th><th>Justification</th></tr></thead>
+<tbody id="tbl-croissance"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Allocation des bras par îlot</h2>
+<p class="sub">3 îlots identiques (symétrie du DAO). Total station = valeur × 3.</p>
+<table>
+<thead><tr><th>Produit</th><th>Bras / îlot</th></tr></thead>
+<tbody id="tbl-alloc"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<p class="note">Note : Gasoil (code 04) et Gasoil sans soufre / Premium (codes 68 + 69, aussi appelé GO10 ou GO50) sont deux familles distinctes — à ne pas confondre. Le GO10/GO50/Premium est un seul et même produit sous plusieurs appellations.</p>
+</div>
+</section>
+
+<!-- ===================== 2 : DONNEES 2025 ===================== -->
+<section id="sec-data" class="block">
+<div class="block-title"><span class="num">2</span><h2>Données 2025</h2></div>
+<div class="card">
+<h2>Tonnage réel — Expéditions voie terre (bordereaux mensuels STIR)</h2>
+<p class="sub">Ajoutez une ligne pour intégrer un nouveau mois ou une nouvelle année : le mois de pointe et tous les calculs en aval se recalculent automatiquement.</p>
+<div style="overflow-x:auto;">
+<table id="tbl-data">
+<thead>
+<tr>
+<th>Mois</th><th>Gasoil (m³)</th><th>GO sans soufre / Premium (m³)</th>
+<th>Essence SSP (m³)</th><th>White Spirit (m³)</th><th>Pétrole industriel (m³)</th>
+<th>Total mois (m³)</th><th></th>
+</tr>
+</thead>
+<tbody id="tbl-data-body"></tbody>
+<tfoot id="tbl-data-foot"></tfoot>
+</table>
+</div>
+<button class="action" id="btn-add-row">+ Ajouter un mois</button>
+</div>
+
+<div class="kpi-row" id="kpi-peak"></div>
+
+<div class="card">
+<p class="note">Fuel basse teneur de soufre, Pétrole domestique et GPL sont hors périmètre (non chargés via cette station ou circuit logistique distinct). Le mois de pointe est déterminé automatiquement (volume total station le plus élevé) et sert de référence unique pour tous les produits.</p>
+</div>
+</section>
+
+<!-- ===================== 3 : DIMENSIONNEMENT ===================== -->
+<section id="sec-dim" class="block">
+<div class="block-title"><span class="num">3</span><h2>Dimensionnement 2045</h2></div>
+<div class="card">
+<h2>Volume de dimensionnement 2045, par produit</h2>
+<table class="table-result">
+<thead><tr><th>Produit</th><th class="num">Volume pointe 2025 (m³)</th><th class="num">Taux annuel</th>
+<th class="num">Facteur 20 ans</th><th class="num">Marge sécurité</th><th class="num">Facteur total</th>
+<th class="num">Volume 2045 (m³)</th></tr></thead>
+<tbody id="tbl-dim1"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Débits et besoin en bras (mois de pointe, horizon 2045)</h2>
+<table class="table-result">
+<thead><tr><th>Produit</th><th class="num">Volume 2045 (m³)</th><th class="num">Débit moyen (m³/h)</th>
+<th class="num">Débit pointe (m³/h)</th><th class="num">Camions/h</th><th class="num">Bras brut</th>
+<th class="num">Bras à retenir</th></tr></thead>
+<tbody id="tbl-dim2"></tbody>
+<tfoot id="tbl-dim2-foot"></tfoot>
+</table>
+</div>
+</section>
+
+<!-- ===================== 4 : MODE DEGRADE & CCTP ===================== -->
+<section id="sec-cctp" class="block">
+<div class="block-title"><span class="num">4</span><h2>Mode dégradé &amp; CCTP</h2></div>
+<div class="card">
+<h2>Disponibilité en mode dégradé (2 îlots sur 3)</h2>
+<table class="table-result">
+<thead><tr><th>Produit</th><th class="num">Bras / îlot</th><th class="num">Bras totaux (3 îlots)</th>
+<th class="num">Débit pointe requis (m³/h)</th><th class="num">Capacité 2 îlots (m³/h)</th>
+<th class="num">Marge</th></tr></thead>
+<tbody id="tbl-degrade"></tbody>
+<tfoot id="tbl-degrade-foot"></tfoot>
+</table>
+</div>
+
+<div class="card">
+<h2>Synthèse des paramètres recommandés pour le CCTP</h2>
+<table class="table-result">
+<tbody id="tbl-synth"></tbody>
+</table>
+</div>
+
+<div class="card">
+<p class="note">Ce dimensionnement figé sans clause de révision représente une hausse de capex substantielle par rapport à un dimensionnement à marge uniforme de 18 %. Ce choix mérite d'être validé explicitement par la Direction Générale avant intégration au CCTP.</p>
+</div>
+</section>
+
+</main>
+
+<div class="footer-note">STIR — Direction Parc de Stockage · Outil de dimensionnement interne, à confirmer par le Bureau d'Études (AO 52496/2026)</div>
+
+<script>
+/* ============================= STATE ============================= */
+const PRODUCTS = [
+{key:'gasoil', name:'Gasoil', major:true},
+{key:'go_ss', name:'Gasoil sans soufre / Premium (GO10-GO50)', major:true},
+{key:'essence', name:'Essence Super SP', major:true},
+{key:'ws', name:'White Spirit dénaturé', major:false},
+{key:'pi', name:'Pétrole industriel', major:false},
+];
+
+const state = {
+general:{
+capCamion:{v:30, u:'m³', j:"Donnée de retour terrain STIR"},
+facteurPointe:{v:2.0, u:'x', j:"Valeur standard d'ingénierie, à confirmer par comptage sur site"},
+debitBras:{v:80, u:'m³/h', j:"Débit de pompage nominal — à valider avec les limites de vitesse anti-statique du bras (voir note ci-dessous)"},
+tauxOcc:{v:0.75, u:'%', j:"Marge anti-file d'attente camionneurs"},
+heuresMois:{v:210, u:'h', j:"Base horaire retenue pour convertir volume mensuel en débit moyen"},
+horizon:{v:20, u:'ans', j:"2025 -> 2045, dimensionnement figé sans clause de révision"},
+margeSecu:{v:0.10, u:'%', j:"Couvre l'incertitude liée à une seule année de référence (2025)"},
+},
+tempsMorts:{
+terre:{v:3, j:"Mise à la terre du camion avant ouverture des vannes"},
+raccordement:{v:3, j:"Raccordement et positionnement du bras de chargement"},
+badge:{v:4, j:"Validation du badge chauffeur / bon de chargement"},
+debranchement:{v:2, j:"Débranchement du bras et retrait de la mise à la terre"},
+},
+croissance:{
+gasoil:{v:0.025, j:"Haut de fourchette nationale ; poids agricole et logistique de la zone"},
+go_ss:{v:0.025, j:"Même famille produit que le Gasoil ; taux aligné par défaut, modifiable indépendamment"},
+essence:{v:0.030, j:"Segment le plus dynamique (+9% national 2024) ; pic saisonnier le plus marqué"},
+margeMineurs:{v:0.18, j:"Marge Vision 2030 (milieu de fourchette +15 à +20%), White Spirit et Pétrole industriel"},
+},
+alloc:{gasoil:2, go_ss:1, essence:2, ws:1, pi:1},
+nbIlots:3,
+monthly:[
+{mois:'Janvier 2025', gasoil:9703.6, go_ss:2528.7, essence:3416.7, ws:919.2, pi:252.8},
+{mois:'Février 2025', gasoil:9038.2, go_ss:2710.1, essence:3211.1, ws:754.1, pi:187.4},
+{mois:'Mars 2025', gasoil:8742.7, go_ss:2651.2, essence:3614.0, ws:369.6, pi:126.4},
+{mois:'Avril 2025', gasoil:9767.8, go_ss:3174.3, essence:3452.1, ws:337.3, pi:0},
+{mois:'Mai 2025', gasoil:9637.8, go_ss:2388.5, essence:822.6, ws:1191.4, pi:828.3},
+{mois:'Juin 2025', gasoil:9626.0, go_ss:3508.5, essence:3351.5, ws:1144.0, pi:488.8},
+{mois:'Juillet 2025', gasoil:10659.6, go_ss:3592.7, essence:4438.2, ws:1463.2, pi:463.5},
+{mois:'Août 2025', gasoil:8843.9, go_ss:1963.3, essence:4139.8, ws:933.8, pi:462.2},
+{mois:'Septembre 2025', gasoil:10511.4, go_ss:2496.3, essence:3946.7, ws:998.6, pi:433.3},
+{mois:'Octobre 2025', gasoil:9992.2, go_ss:1092.3, essence:3011.3, ws:1113.3, pi:466.6},
+{mois:'Novembre 2025', gasoil:11128.7, go_ss:260.3, essence:2750.1, ws:993.8, pi:468.1},
+{mois:'Décembre 2025', gasoil:10629.6, go_ss:149.1, essence:3476.6, ws:864.4, pi:347.9},
+],
+};
+
+/* ============================= HELPERS ============================= */
+const fmt = (n, d=1) => Number(n).toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtPct = (n, d=1) => (n*100).toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d}) + ' %';
+const prodName = k => PRODUCTS.find(p=>p.key===k).name;
+
+function totalRow(row){
+return row.gasoil + row.go_ss + row.essence + row.ws + row.pi;
+}
+
+function computeAll(){
+// mois de pointe = ligne avec le total le plus eleve
+let peakIdx = 0, peakVal = -Infinity;
+state.monthly.forEach((r,i)=>{
+const t = totalRow(r);
+if(t > peakVal){ peakVal = t; peakIdx = i; }
+});
+const peak = state.monthly[peakIdx];
+
+// Temps de chargement : pompage (calcule) + temps morts de manoeuvre (edites)
+const tempsPompageMin = (state.general.capCamion.v / state.general.debitBras.v) * 60;
+const tempsMortMin = state.tempsMorts.terre.v + state.tempsMorts.raccordement.v
++ state.tempsMorts.badge.v + state.tempsMorts.debranchement.v;
+const tempsChargeTotalMin = tempsPompageMin + tempsMortMin;
+const tempsChargeH = tempsChargeTotalMin / 60;
+const tempsChargeSansMortH = tempsPompageMin / 60;
+
+function dimensionner(tempsChargeUseH){
+const dim = {};
+PRODUCTS.forEach(p=>{
+const volPointe = peak[p.key];
+let taux, factGrowth, margeSecu, factTotal;
+if(p.major){
+taux = state.croissance[p.key].v;
+factGrowth = Math.pow(1+taux, state.general.horizon.v);
+margeSecu = state.general.margeSecu.v;
+factTotal = factGrowth * (1+margeSecu);
+} else {
+taux = state.croissance.margeMineurs.v;
+factGrowth = null;
+margeSecu = null;
+factTotal = 1 + taux;
+}
+const vol2045 = volPointe * factTotal;
+const debitMoyen = vol2045 / state.general.heuresMois.v;
+const debitPointe = debitMoyen * state.general.facteurPointe.v;
+const camionsH = debitPointe / state.general.capCamion.v;
+const brasBrut = (camionsH * tempsChargeUseH) / state.general.tauxOcc.v;
+const brasRetenir = Math.ceil(brasBrut - 1e-9);
+dim[p.key] = {volPointe, taux, factGrowth, margeSecu, factTotal, vol2045,
+debitMoyen, debitPointe, camionsH, brasBrut, brasRetenir};
+});
+return dim;
+}
+
+const dim = dimensionner(tempsChargeH);
+const dimSansMort = dimensionner(tempsChargeSansMortH);
+const tempsMorts = {tempsPompageMin, tempsMortMin, tempsChargeTotalMin, tempsChargeH,
+brasSansMort: PRODUCTS.reduce((s,p)=>s+dimSansMort[p.key].brasRetenir,0),
+brasAvecMort: PRODUCTS.reduce((s,p)=>s+dim[p.key].brasRetenir,0)};
+
+const totalDebitPointe = PRODUCTS.reduce((s,p)=>s+dim[p.key].debitPointe, 0);
+
+const degrade = {};
+PRODUCTS.forEach(p=>{
+const brasIlot = state.alloc[p.key];
+const brasTotal = brasIlot * state.nbIlots;
+const capaciteDegrade = brasIlot * (state.nbIlots-1) * state.general.debitBras.v;
+const marge = (capaciteDegrade - dim[p.key].debitPointe) / dim[p.key].debitPointe;
+degrade[p.key] = {brasIlot, brasTotal, debitRequis:dim[p.key].debitPointe, capaciteDegrade, marge};
+});
+const totalBrasIlot = PRODUCTS.reduce((s,p)=>s+state.alloc[p.key],0);
+const totalBrasStation = totalBrasIlot * state.nbIlots;
+
+return {peak, peakIdx, dim, totalDebitPointe, degrade, totalBrasIlot, totalBrasStation, tempsMorts};
+}
+
+/* ============================= RENDER ============================= */
+function renderGeneral(){
+const tb = document.getElementById('tbl-general');
+const rows = [
+['capCamion',"Capacité moyenne d'un camion-citerne"],
+['facteurPointe',"Facteur de pointe horaire / débit moyen"],
+['debitBras',"Débit nominal par bras de chargement"],
+['tauxOcc',"Taux d'occupation cible des bras en pointe"],
+['heuresMois',"Heures d'ouverture du mois"],
+['horizon',"Horizon de dimensionnement"],
+['margeSecu',"Marge de sécurité technique"],
+];
+tb.innerHTML = rows.map(([key,label])=>{
+const p = state.general[key];
+const isPct = p.u === '%';
+const displayVal = isPct ? (p.v*100) : p.v;
+return `<tr>
+<td class="name-cell">${label}</td>
+<td><input type="number" step="any" data-general="${key}" data-pct="${isPct}" value="${displayVal}"></td>
+<td>${p.u}</td>
+<td style="color:var(--text-soft); font-size:11.8px;">${p.j}</td>
+</tr>`;
+}).join('');
+tb.querySelectorAll('input').forEach(inp=>{
+inp.addEventListener('input', e=>{
+const key = e.target.dataset.general;
+const isPct = e.target.dataset.pct === 'true';
+let val = parseFloat(e.target.value);
+if(isNaN(val)) return;
+state.general[key].v = isPct ? val/100 : val;
+renderAll();
+});
+});
+}
+
+function renderTempsMorts(calc){
+const tb = document.getElementById('tbl-tempsmorts');
+const rows = [
+['terre', "Mise à la terre"],
+['raccordement', "Raccordement des bras"],
+['badge', "Validation du badge / documents"],
+['debranchement', "Débranchement + désengagement"],
+];
+tb.innerHTML = rows.map(([key,label])=>{
+const p = state.tempsMorts[key];
+return `<tr>
+<td class="name-cell">${label}</td>
+<td><input type="number" step="0.5" min="0" data-tempsmort="${key}" value="${p.v}"> min</td>
+<td style="color:var(--text-soft); font-size:11.8px;">${p.j}</td>
+</tr>`;
+}).join('');
+tb.querySelectorAll('input').forEach(inp=>{
+inp.addEventListener('input', e=>{
+const key = e.target.dataset.tempsmort;
+const val = parseFloat(e.target.value);
+if(isNaN(val)) return;
+state.tempsMorts[key].v = val;
+renderAll();
+});
+});
+
+const tm = calc.tempsMorts;
+document.getElementById('tbl-tempsmorts-foot').innerHTML = `
+<tr><td>Temps de pompage (capacité camion ÷ débit/bras)</td>
+<td class="result">${fmt(tm.tempsPompageMin,1)} min</td><td></td></tr>
+<tr><td>Temps mort total</td>
+<td class="result">${fmt(tm.tempsMortMin,1)} min</td><td></td></tr>
+<tr style="font-weight:800;"><td>Temps de chargement total par camion</td>
+<td class="result" style="color:var(--navy);">${fmt(tm.tempsChargeTotalMin,1)} min</td><td></td></tr>
+`;
+
+const delta = tm.brasAvecMort - tm.brasSansMort;
+const noteEl = document.getElementById('note-tempsmorts');
+if(delta > 0){
+noteEl.innerHTML = `<span class="pill warn">Remarque</span> Les temps morts de manœuvre font passer le besoin total de <b>${tm.brasSansMort} à ${tm.brasAvecMort} bras</b> (+${delta}), par rapport à un calcul qui ne compterait que le temps de pompage pur (${fmt(tm.tempsPompageMin,1)} min). Ne pas compenser uniquement en augmentant le débit par bras sans valider les vitesses limites anti-statique du produit (Essence en particulier).`;
+} else {
+noteEl.innerHTML = `<span class="pill good">OK</span> Avec ces temps morts, le besoin total reste à <b>${tm.brasAvecMort} bras</b>, identique au calcul sans temps mort.`;
+}
+}
+
+function renderCroissance(){
+const tb = document.getElementById('tbl-croissance');
+const rows = [
+['gasoil', prodName('gasoil')],
+['go_ss', prodName('go_ss')],
+['essence', prodName('essence')],
+['margeMineurs', 'White Spirit + Pétrole industriel (forfait)'],
+];
+tb.innerHTML = rows.map(([key,label])=>{
+const p = state.croissance[key];
+return `<tr>
+<td class="name-cell">${label}</td>
+<td><input type="number" step="0.1" data-croissance="${key}" value="${(p.v*100).toFixed(1)}"> %/an</td>
+<td style="color:var(--text-soft); font-size:11.8px;">${p.j}</td>
+</tr>`;
+}).join('');
+tb.querySelectorAll('input').forEach(inp=>{
+inp.addEventListener('input', e=>{
+const key = e.target.dataset.croissance;
+const val = parseFloat(e.target.value);
+if(isNaN(val)) return;
+state.croissance[key].v = val/100;
+renderAll();
+});
+});
+}
+
+function renderAlloc(){
+const tb = document.getElementById('tbl-alloc');
+tb.innerHTML = PRODUCTS.map(p=>`
+<tr>
+<td class="name-cell">${p.name}</td>
+<td><input type="number" min="0" step="1" data-alloc="${p.key}" value="${state.alloc[p.key]}"></td>
+</tr>`).join('') +
+`<tr><td class="name-cell">Nombre d'îlots</td>
+<td><input type="number" min="1" step="1" data-nbilots value="${state.nbIlots}"></td></tr>`;
+tb.querySelectorAll('[data-alloc]').forEach(inp=>{
+inp.addEventListener('input', e=>{
+const key = e.target.dataset.alloc;
+const val = parseInt(e.target.value);
+if(isNaN(val)) return;
+state.alloc[key] = val;
+renderAll();
+});
+});
+tb.querySelector('[data-nbilots]').addEventListener('input', e=>{
+const val = parseInt(e.target.value);
+if(isNaN(val) || val < 1) return;
+state.nbIlots = val;
+renderAll();
+});
+}
+
+function renderDataTable(calc){
+const body = document.getElementById('tbl-data-body');
+body.innerHTML = state.monthly.map((r,i)=>{
+const tot = totalRow(r);
+const isPeak = i === calc.peakIdx;
+return `<tr style="${isPeak?'background:#FFF3D6;':''}">
+<td><input type="text" data-row="${i}" data-field="mois" value="${r.mois}"></td>
+<td><input type="number" step="any" data-row="${i}" data-field="gasoil" value="${r.gasoil}"></td>
+<td><input type="number" step="any" data-row="${i}" data-field="go_ss" value="${r.go_ss}"></td>
+<td><input type="number" step="any" data-row="${i}" data-field="essence" value="${r.essence}"></td>
+<td><input type="number" step="any" data-row="${i}" data-field="ws" value="${r.ws}"></td>
+<td><input type="number" step="any" data-row="${i}" data-field="pi" value="${r.pi}"></td>
+<td class="num result">${fmt(tot)}</td>
+<td><button class="action secondary" data-del="${i}" style="padding:3px 9px; font-size:11px;">✕</button></td>
+</tr>`;
+}).join('');
+
+const totals = {gasoil:0, go_ss:0, essence:0, ws:0, pi:0};
+state.monthly.forEach(r=>{ Object.keys(totals).forEach(k=>totals[k]+=r[k]); });
+const grandTotal = Object.values(totals).reduce((a,b)=>a+b,0);
+const n = state.monthly.length;
+
+document.getElementById('tbl-data-foot').innerHTML = `
+<tr><td>Total annuel</td>
+${Object.keys(totals).map(k=>`<td class="num">${fmt(totals[k])}</td>`).join('')}
+<td class="num">${fmt(grandTotal)}</td><td></td></tr>
+<tr><td>Moyenne mensuelle</td>
+${Object.keys(totals).map(k=>`<td class="num">${fmt(totals[k]/n)}</td>`).join('')}
+<td></td><td></td></tr>`;
+
+body.querySelectorAll('input').forEach(inp=>{
+inp.addEventListener('input', e=>{
+const i = parseInt(e.target.dataset.row);
+const field = e.target.dataset.field;
+const val = field === 'mois' ? e.target.value : parseFloat(e.target.value);
+if(field !== 'mois' && isNaN(val)) return;
+state.monthly[i][field] = val;
+renderAll();
+});
+});
+body.querySelectorAll('[data-del]').forEach(btn=>{
+btn.addEventListener('click', e=>{
+const i = parseInt(e.target.dataset.del);
+if(state.monthly.length <= 1) return;
+state.monthly.splice(i,1);
+renderAll();
+});
+});
+
+document.getElementById('kpi-peak').innerHTML = `
+<div class="kpi result"><div class="val">${calc.peak.mois}</div><div class="lbl">Mois de pointe (volume total le plus élevé)</div></div>
+<div class="kpi result"><div class="val">${fmt(totalRow(calc.peak),0)} m³</div><div class="lbl">Volume total du mois de pointe</div></div>
+<div class="kpi result"><div class="val">${fmt(grandTotal,0)} m³</div><div class="lbl">Volume total annuel (tous produits)</div></div>
+<div class="kpi"><div class="val">${n}</div><div class="lbl">Mois de données intégrés</div></div>
+`;
+}
+
+function renderDimensionnement(calc){
+document.getElementById('tbl-dim1').innerHTML = PRODUCTS.map(p=>{
+const d = calc.dim[p.key];
+return `<tr>
+<td class="name-cell">${p.name}</td>
+<td class="num">${fmt(d.volPointe)}</td>
+<td class="num">${fmtPct(d.taux)}</td>
+<td class="num">${d.factGrowth!==null ? d.factGrowth.toFixed(3)+'x' : 'n/a'}</td>
+<td class="num">${d.margeSecu!==null ? fmtPct(d.margeSecu) : 'n/a'}</td>
+<td class="num">${fmtPct(d.factTotal-1)}</td>
+<td class="num" style="font-weight:700;">${fmt(d.vol2045)}</td>
+</tr>`;
+}).join('');
+
+document.getElementById('tbl-dim2').innerHTML = PRODUCTS.map(p=>{
+const d = calc.dim[p.key];
+return `<tr>
+<td class="name-cell">${p.name}</td>
+<td class="num">${fmt(d.vol2045)}</td>
+<td class="num">${fmt(d.debitMoyen)}</td>
+<td class="num">${fmt(d.debitPointe)}</td>
+<td class="num">${fmt(d.camionsH,2)}</td>
+<td class="num">${fmt(d.brasBrut,2)}</td>
+<td class="num" style="font-weight:800; color:var(--navy);">${d.brasRetenir}</td>
+</tr>`;
+}).join('');
+
+document.getElementById('tbl-dim2-foot').innerHTML = `
+<tr><td>Total station</td><td></td><td></td>
+<td class="num">${fmt(calc.totalDebitPointe)}</td><td></td><td></td>
+<td class="num">${PRODUCTS.reduce((s,p)=>s+calc.dim[p.key].brasRetenir,0)}</td></tr>`;
+}
+
+function renderCCTP(calc){
+document.getElementById('tbl-degrade').innerHTML = PRODUCTS.map(p=>{
+const d = calc.degrade[p.key];
+const pillClass = d.marge >= 0 ? 'good' : 'warn';
+return `<tr>
+<td class="name-cell">${p.name}</td>
+<td class="num">${d.brasIlot}</td>
+<td class="num">${d.brasTotal}</td>
+<td class="num">${fmt(d.debitRequis)}</td>
+<td class="num">${fmt(d.capaciteDegrade,0)}</td>
+<td class="num"><span class="pill ${pillClass}">${d.marge>=0?'+':''}${fmtPct(d.marge,0)}</span></td>
+</tr>`;
+}).join('');
+document.getElementById('tbl-degrade-foot').innerHTML = `
+<tr><td>Total bras station (3 îlots)</td><td></td>
+<td class="num">${calc.totalBrasStation}</td><td></td><td></td><td></td></tr>`;
+
+const debitPompe = calc.totalDebitPointe;
+document.getElementById('tbl-synth').innerHTML = `
+<tr><td class="name-cell">Nombre d'îlots</td><td class="num">${state.nbIlots}</td></tr>
+<tr><td class="name-cell">Bras par îlot (total)</td><td class="num">${calc.totalBrasIlot}</td></tr>
+<tr><td class="name-cell">Bras totaux station</td><td class="num" style="font-weight:800; color:var(--navy);">${calc.totalBrasStation}</td></tr>
+<tr><td class="name-cell">Débit nominal par bras</td><td class="num">${fmt(state.general.debitBras.v,0)} m³/h</td></tr>
+<tr><td class="name-cell">Débit nominal de pompage (pointe simultanée)</td><td class="num" style="font-weight:800; color:var(--navy);">${fmt(debitPompe,0)} m³/h</td></tr>
+<tr><td class="name-cell">Débit par motopompe (2 en service, N+1)</td><td class="num">${fmt(debitPompe/2,0)} m³/h</td></tr>
+`;
+}
+
+function renderAll(){
+const calc = computeAll();
+renderGeneral();
+renderTempsMorts(calc);
+renderCroissance();
+renderAlloc();
+renderDataTable(calc);
+renderDimensionnement(calc);
+renderCCTP(calc);
+}
+
+/* ============================= AJOUT DE LIGNE ============================= */
+
+document.getElementById('btn-add-row').addEventListener('click', ()=>{
+state.monthly.push({mois:'Nouveau mois', gasoil:0, go_ss:0, essence:0, ws:0, pi:0});
+renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
+
